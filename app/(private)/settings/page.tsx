@@ -1,0 +1,4 @@
+import {requireUser} from "@/lib/auth";
+import {SettingsClient} from "@/components/settings-client";
+import Link from "next/link";
+export default async function Page(){const user=await requireUser(),p=user.preferences;return <div className="space-y-6"><div><h1 className="page-title">Settings</h1><p className="subtle mt-1">Make HabitBloom your own.</p></div><SettingsClient preferences={{theme:p?.theme||"light",timezone:p?.timezone||"UTC",notifications:p?.notifications??true,focusMinutes:p?.focusMinutes||25,shortMinutes:p?.shortMinutes||5,longMinutes:p?.longMinutes||15}}/><div className="panel"><h2 className="font-bold mb-3">Account</h2><div className="flex flex-wrap gap-4"><Link className="text-sm text-primary font-semibold" href="/profile">Edit profile</Link><Link className="text-sm text-primary font-semibold" href="/forgot-password">Reset password</Link><Link className="text-sm text-primary font-semibold" href="/garden">Customize garden</Link></div></div></div>;}

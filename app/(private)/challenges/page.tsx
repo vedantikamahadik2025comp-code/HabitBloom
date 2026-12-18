@@ -1,0 +1,12 @@
+import {requireUser} from "@/lib/auth";
+import {rewardsData} from "@/lib/rewards";
+import {localDate} from "@/lib/dates";
+import {Target,CheckCircle2,Zap,BookOpen,Dumbbell,Flower2,CalendarDays,Trophy} from "lucide-react";
+export default async function Page(){
+ const user=await requireUser(),r=await rewardsData(user.id,localDate(user.preferences?.timezone));
+ const completed=r.challenges.filter(c=>c.completed).length;
+ return <div className="space-y-6"><div><h1 className="page-title">Weekly challenges</h1><p className="subtle mt-1">Small missions, extra rewards.</p></div>
+  <div className="challenge-overview"><div><p className="text-sm font-semibold text-[#d9e9c6] flex items-center gap-2"><CalendarDays size={16}/> This week</p><h2>{completed} of {r.challenges.length} challenges complete</h2><p className="text-sm text-[#d9e9c6] mt-2">Finish challenges to earn extra experience.</p></div><Trophy strokeWidth={1.4} size={60} className="text-[#e5d390] shrink-0"/></div>
+  <div className="grid md:grid-cols-2 gap-4">{r.challenges.map((c,i)=>{const Icon=c.category==="Education"?BookOpen:c.category==="Fitness"?Dumbbell:c.category==="Spirituality"?Flower2:Target;return <article key={c.id} className="panel challenge-detail"><div className="flex justify-between items-center"><span className={"feature-icon "+["green","gold","rose","green"][i%4]}><Icon size={26} strokeWidth={1.8}/></span><span className="xp-chip"><Zap size={15}/>{c.rewardXp} XP</span></div><h2 className="text-xl font-bold mt-4">{c.title}</h2><p className="subtle text-sm mt-2">{c.description}</p><p className="subtle text-xs mt-3 flex gap-1.5 items-center"><CalendarDays size={14}/>{c.startDate} — {c.endDate}</p><div className="progress-track mt-5"><div style={{width:c.progress/c.target*100+"%"}}/></div><div className="flex items-center justify-between mt-2 text-sm"><span>{c.progress}/{c.target}</span>{c.completed?<span className="flex gap-1 items-center text-primary"><CheckCircle2 size={16}/> Complete</span>:<span className="subtle">In progress</span>}</div></article>})}</div>
+  <section className="panel"><h2 className="font-semibold text-lg mb-3">Past completed challenges</h2>{r.pastChallenges.length?r.pastChallenges.map(c=><p className="text-sm py-2 border-b border-border" key={c.title+c.date}>{c.title} • {c.date} • +{c.xp} XP</p>):<p className="subtle text-sm">Completed challenges from earlier weeks will appear here.</p>}</section></div>;
+}
